@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Patochips Pro v22</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com">
+    <style>
+        @import url('https://fonts.googleapis.com');
+        :root { --xbox-neon: #98ff33; --blue-neon: #00f2ff; --bg-dark: #050505; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg-dark); color: #fff; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+        .glass-tile { background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 100%); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 32px; position: relative; }
+        .neon-clock { font-family: 'JetBrains Mono', monospace; font-size: 3.5rem; color: var(--blue-neon); text-shadow: 0 0 20px rgba(0, 242, 255, 0.6), 0 0 40px rgba(0, 242, 255, 0.3); font-weight: 800; letter-spacing: 4px; }
+        .action-sheet { background: #0d0d0d; border-top: 3px solid var(--xbox-neon); border-radius: 40px 40px 0 0; transform: translateY(100%); transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 100; }
+        .action-sheet.open { transform: translateY(0); }
+        .btn-remove { position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; background: #ff4444; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5); z-index: 50; border: 2px solid var(--bg-dark); }
+        #toast { visibility: hidden; min-width: 220px; background-color: var(--xbox-neon); color: #000; text-align: center; border-radius: 50px; padding: 12px; position: fixed; z-index: 200; left: 50%; bottom: 80px; transform: translateX(-50%); font-weight: 900; font-size: 11px; text-transform: uppercase; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from { bottom: 0; opacity: 0; } to { bottom: 80px; opacity: 1; } }
+        @keyframes fadeout { from { bottom: 80px; opacity: 1; } to { bottom: 0; opacity: 0; } }
+        .input-pro { background: #151515; border: 1px solid #333; border-radius: 18px; color: white; padding: 14px 16px; font-size: 14px; font-weight: 600; }
+        .alert-urgent { animation: blink-red 0.5s infinite; border-color: #ff3333 !important; }
+        @keyframes blink-red { 50% { background: rgba(255,0,0,0.3); } }
+    </style>
+</head>
+<body class="p-6 pt-10">
+
+    <div id="toast">Acción Realizada</div>
+
+    <nav class="flex justify-between items-center mb-12 max-w-7xl mx-auto px-4">
+        <div class="flex flex-col">
+            <h1 class="text-3xl font-black italic tracking-tighter uppercase">Patochips <span class="text-[var(--xbox-neon)]">V22</span></h1>
+            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-widest italic">Staff: <span id="activeUser" class="text-[var(--xbox-neon)]">---</span></p>
+        </div>
+        <button onclick="openAuthModal()" class="w-14 h-14 glass-tile flex items-center justify-center border-zinc-700 hover:border-[var(--xbox-neon)] transition">
+            <i class="fas fa-lock text-[var(--xbox-neon)] text-2xl"></i>
+        </button>
+    </nav>
+
+    <div id="mainGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto pb-28"></div>
+
+    <div id="authModal" class="fixed inset-0 z- hidden flex items-center justify-center p-4 bg-black/95 backdrop-blur-md">
+        <div class="glass-tile p-10 w-full max-w-md text-center border-zinc-800">
+            <h2 class="text-3xl font-black mb-8 uppercase">PIN Maestro</h2>
+            <div id="pinDisplay" class="text-5xl font-black mb-10 tracking-[1rem] text-[var(--xbox-neon)]">****</div>
+            <div class="grid grid-cols-3 gap-4">
+                <button onclick="pressPin('1')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">1</button>
+                <button onclick="pressPin('2')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">2</button>
+                <button onclick="pressPin('3')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">3</button>
+                <button onclick="pressPin('4')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">4</button>
+                <button onclick="pressPin('5')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">5</button>
+                <button onclick="pressPin('6')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">6</button>
+                <button onclick="pressPin('7')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">7</button>
+                <button onclick="pressPin('8')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">8</button>
+                <button onclick="pressPin('9')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">9</button>
+                <button onclick="clearPin()" class="h-16 bg-zinc-900 rounded-2xl font-bold text-red-500 text-lg">C</button>
+                <button onclick="pressPin('0')" class="h-16 bg-zinc-900 rounded-2xl font-bold text-lg">0</button>
+                <button onclick="closeAuthModal()" class="h-16 bg-zinc-800 rounded-2xl font-bold text-lg">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPanel" class="fixed inset-0 z- hidden bg-black p-6 overflow-y-auto">
+        <header class="flex justify-between items-center mb-12 max-w-6xl mx-auto">
+            <h2 class="text-4xl font-black italic uppercase text-[var(--xbox-neon)]">Configuración</h2>
+            <button onclick="closeAdmin()" class="text-5xl text-zinc-500 hover:text-zinc-300 transition">✕</button>
+        </header>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+            <div class="glass-tile p-8 space-y-6">
+                <p class="text-sm font-black text-zinc-500 uppercase flex items-center gap-2"><i class="fas fa-music"></i> Sonido Alarma</p>
+                <div class="bg-zinc-900/50 p-6 rounded-2xl border border-zinc-800">
+                    <input type="file" id="audioUpload" accept=".mp3,.wav,.ogg" class="w-full text-sm text-zinc-500 file:bg-zinc-800 file:text-white file:border-0 file:rounded-lg file:px-6 file:py-3">
+                    <div class="mt-6 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i id="audioIcon" class="fas fa-circle-xmark text-red-500"></i>
+                            <span id="audioStatus" class="text-[9px] font-black text-zinc-500 uppercase">Sin archivo</span>
+                        </div>
+                        <button onclick="testAlarm()" class="px-6 py-3 bg-zinc-800 rounded-lg text-xs font-bold uppercase hover:bg-zinc-700 transition">Probar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-tile p-8 space-y-6 text-sm font-bold">
+                <p class="text-sm font-black text-zinc-500 uppercase">Tarifas</p>
+                <div class="grid grid-cols-2 gap-4">
+                    15m: <input type="number" id="p15" class="input-pro text-sm">
+                    30m: <input type="number" id="p30" class="input-pro text-sm">
+                    60m: <input type="number" id="p60" class="input-pro text-sm">
+                    Ctrl: <input type="number" id="pCtrl" class="input-pro text-sm">
+                </div>
+                <button onclick="savePrices()" class="w-full py-4 bg-blue-600 rounded-xl font-black uppercase text-lg hover:bg-blue-700 transition">Guardar Precios</button>
+            </div>
+            <div class="glass-tile p-8 space-y-6 text-center">
+                <div class="bg-zinc-900 p-8 rounded-2xl">
+                    <p class="text-xs text-zinc-500 uppercase mb-2">Caja Turno</p>
+                    <h3 id="aSales" class="text-5xl font-black text-[var(--xbox-neon)]">$0.00</h3>
+                    <button onclick="cutCash()" class="w-full py-4 mt-6 bg-red-600 text-white font-black rounded-xl text-xs uppercase hover:bg-red-700 transition">Corte de Caja</button>
+                </div>
+                <button onclick="addNewConsole()" class="w-full py-5 bg-[var(--xbox-neon)] text-black font-black rounded-2xl text-xs uppercase hover:shadow-[0_0_30px_rgba(152,255,51,0.5)] transition">+ Añadir Consola</button>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-8 glass-tile p-8">
+            <p class="text-sm font-black text-zinc-500 uppercase mb-6 tracking-widest">Personal Staff</p>
+            <div id="userGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+            <div class="mt-10 flex gap-3 max-w-md">
+                <input type="text" id="newUserName" placeholder="Nombre..." class="flex-1 input-pro text-sm">
+                <button onclick="createUser()" class="bg-zinc-800 px-8 py-3 rounded-2xl font-bold text-lg hover:bg-zinc-700 transition">+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUBMENÚ TEMPORIZADOR -->
+    <div id="sheetOverlay" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-md" onclick="closeSheet()"></div>
+        <div class="action-sheet absolute bottom-0 left-0 right-0 p-10 pb-14">
+            <div class="w-12 h-1 bg-zinc-800 rounded-full mx-auto mb-10"></div>
+            <div class="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <p class="text-sm font-black text-zinc-500 uppercase italic">Renombrar Unidad</p>
+                    <div class="flex gap-3">
+                        <input type="text" id="sNameInput" class="flex-1 bg-zinc-900 border border-zinc-800 p-5 rounded-2xl text-center font-black uppercase text-2xl focus:border-[var(--xbox-neon)] outline-none focus:shadow-[inset_0_0_20px_rgba(0,242,255,0.1)] transition" placeholder="NOMBRE">
+                        <button onclick="confirmNameChange()" class="bg-[var(--xbox-neon)] text-black px-8 rounded-2xl font-black text-2xl hover:shadow-[0_0_20px_rgba(152,255,51,0.5)] transition"><i class="fas fa-save"></i></button>
+                    </div>
+                    <p class="text-sm font-black text-zinc-500 uppercase italic">Tiempo</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button onclick="setTimer(15)" class="py-6 bg-zinc-900 rounded-2xl font-bold border border-zinc-800 text-lg hover:border-[var(--xbox-neon)] transition">+15</button>
+                        <button onclick="setTimer(30)" class="py-6 bg-zinc-900 rounded-2xl font-bold border border-zinc-800 text-lg hover:border-[var(--xbox-neon)] transition">+30</button>
+                        <button onclick="setTimer(60)" class="py-6 bg-zinc-900 rounded-2xl font-bold border border-zinc-800 text-lg hover:border-[var(--xbox-neon)] transition">+1H</button>
+                    </div>
+                    <div class="flex gap-3"><input type="number" id="customInput" placeholder="MINS" class="flex-1 bg-zinc-900 border border-zinc-800 rounded-2xl text-center font-black text-2xl text-[var(--blue-neon)] outline-none focus:border-[var(--blue-neon)] transition"><button onclick="setCustom()" class="w-28 bg-gradient-to-r from-[var(--blue-neon)] to-cyan-500 text-black rounded-2xl font-black text-2xl hover:shadow-[0_0_30px_rgba(0,242,255,0.6)] transition">GO</button></div>
+                </div>
+                <div class="space-y-8">
+                    <p class="text-sm font-black text-zinc-500 uppercase italic">Hardware Adicional</p>
+                    <div class="glass-tile p-8 flex justify-between items-center bg-white/[0.01]">
+                        <span id="sCtrls" class="text-5xl font-black text-[var(--xbox-neon)]">0</span>
+                        <div class="flex gap-6">
+                            <button onclick="modCtrls(-1)" class="w-14 h-14 rounded-full border-2 border-zinc-800 font-black text-2xl hover:border-red-600 transition">-</button>
+                            <button onclick="modCtrls(1)" class="w-14 h-14 rounded-full border-2 border-zinc-800 font-black text-2xl text-[var(--xbox-neon)] hover:border-[var(--xbox-neon)] transition">+</button>
+                        </div>
+                    </div>
+                    <button onclick="setFree()" class="w-full py-5 bg-white text-black rounded-2xl font-black text-sm uppercase shadow-lg hover:shadow-xl transition">Iniciar Tiempo Libre</button>
+                    <div class="flex gap-3 pt-4">
+                        <button onclick="closeSheet()" class="flex-1 py-5 bg-zinc-900 rounded-3xl font-bold text-zinc-500 uppercase text-sm hover:bg-zinc-800 transition">Cerrar</button>
+                        <button onclick="paySession()" class="flex-1 py-5 bg-red-600 rounded-3xl font-black text-white uppercase text-sm hover:bg-red-700 transition">Cobrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="alarm" loop></audio>
+
+    <script>
+        let core = {
+            cons: JSON.parse(localStorage.getItem('pato_v22_cons')) || [],
+            cash: parseFloat(localStorage.getItem('pato_v22_cash')) || 0,
+            prices: JSON.parse(localStorage.getItem('pato_v22_prices')) || { p15:10, p30:20, p60:40, ctrl:10 },
+            pin: localStorage.getItem('pato_v22_pin') || "1234",
+            users: JSON.parse(localStorage.getItem('pato_v22_users')) || ["ADMIN"],
+            user: localStorage.getItem('pato_v22_activeUser') || "ADMIN",
+            idx: null, tempPin: ""
+        };
+
+        if(!core.cons.length) { for(let i=1; i<=10; i++) core.cons.push({id: Date.now()+i, name: `UNIDAD ${i}`, on: false, t: 0, free: false, ctrls: 0, mode: null}); }
+
+        function showToast(text) {
+            const x = document.getElementById("toast");
+            x.innerText = text; x.className = "show";
+            setTimeout(() => { x.className = x.className.replace("show", ""); }, 2500);
+        }
+
+        // --- AUDIO ENGINE ---
+        document.getElementById('audioUpload').onchange = (e) => {
+            const files = e.target.files;
+            if (files && files.length > 0) {
+                const file = files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const audioPlayer = document.getElementById('alarm');
+                    audioPlayer.src = event.target.result;
+                    localStorage.setItem('pato_v22_alarm', event.target.result);
+                    updateAudioUI(true);
+                    showToast("Audio Guardado");
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        function updateAudioUI(ready) {
+            const icon = document.getElementById('audioIcon');
+            const status = document.getElementById('audioStatus');
+            if(ready) {
+                icon.className = "fas fa-circle-check text-[var(--xbox-neon)]";
+                status.innerText = "Audio Listo";
+                status.className = "text-[9px] font-black text-[var(--xbox-neon)] uppercase";
+            }
+        }
+
+        function testAlarm() { const a = document.getElementById('alarm'); if(a.src) { a.play(); setTimeout(()=>a.pause(), 3000); } else alert("Sube archivo"); }
+
+        // --- PIN SYSTEM ---
+        function pressPin(n) { core.tempPin += n; document.getElementById('pinDisplay').innerText = "*".repeat(core.tempPin.length); if(core.tempPin.length === core.pin.length) { if(core.tempPin === core.pin) { closeAuthModal(); document.getElementById('adminPanel').classList.remove('hidden'); initAdmin(); } else { alert("PIN INCORRECTO"); clearPin(); } } }
+        function openAuthModal() { core.tempPin = ""; document.getElementById('pinDisplay').innerText = "****"; document.getElementById('authModal').classList.remove('hidden'); }
+        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+        function clearPin() { core.tempPin = ""; document.getElementById('pinDisplay').innerText = "****"; }
+
+        // --- VIBRATION ---
+        function vibrateOnComplete() {
+            if(navigator.vibrate) {
+                navigator.vibrate([200, 100, 200, 100, 300]);
+            }
+        }
+
+        // --- ENGINE ---
+        setInterval(() => {
+            let ring = false;
+            core.cons.forEach(c => { if(c.on) { if(c.free) c.t++; else if(c.t > 0) c.t--; else ring = true; } });
+            const aud = document.getElementById('alarm');
+            // Reproducción automática sin alertas visuales de "Audio Cargado"
+            if(ring && aud.src) { aud.play().catch(()=>{}); vibrateOnComplete(); } else { aud.pause(); aud.currentTime = 0; }
+            save(); drawGrid();
+        }, 1000);
+
+        function drawGrid() {
+            const grid = document.getElementById('mainGrid'); grid.innerHTML = '';
+            core.cons.forEach((c, i) => {
+                const over = c.on && !c.free && c.t <= 0;
+                const tile = document.createElement('div');
+                tile.className = `glass-tile p-8 h-80 flex flex-col justify-between cursor-pointer border-2 transition-all hover:border-[var(--xbox-neon)]/60 ${c.on ? 'border-[var(--xbox-neon)]/50' : 'border-transparent'} ${over ? 'alert-urgent' : ''}`;
+                tile.onclick = () => openSheet(i);
+                const deleteBtn = !c.on ? `<button class="btn-remove" onclick="deleteConsoleById(${c.id});event.stopPropagation()"><i class="fas fa-times text-lg"></i></button>` : '';
+                tile.innerHTML = `
+                    ${deleteBtn}
+                    <div class="flex justify-between items-start">
+                        <div class="flex flex-col"><span class="text-sm font-black text-zinc-500 uppercase truncate w-32">${c.name}</span></div>
+                        <i class="fas fa-gamepad ${c.on ? 'text-[var(--xbox-neon)]' : 'text-zinc-900'} text-2xl"></i>
+                    </div>
+                    <div class="text-center"><p class="neon-clock">${c.on ? format(c.t) : '00:00'}</p></div>
+                    <div class="flex justify-between items-center text-xs font-bold text-zinc-500">
+                        <div>EXTRAS: <span class="text-[var(--xbox-neon)] tracking-widest text-sm">+${c.ctrls}</span></div>
+                        <div class="h-2 w-16 bg-zinc-900 rounded-full overflow-hidden"><div class="h-full bg-[var(--xbox-neon)]" style="width: ${c.on ? '100%' : '0%'}"></div></div>
+                    </div>
+                `;
+                grid.appendChild(tile);
+            });
+            document.getElementById('aSales').innerText = `$${core.cash.toFixed(2)}`;
+            document.getElementById('activeUser').innerText = core.user;
+        }
+
+        // --- ACTIONS ---
+        function setTimer(m) { const c = core.cons[core.idx]; c.on = true; c.free = false; c.t += (m * 60); c.mode = m; closeSheet(); }
+        function setCustom() { const v = parseInt(document.getElementById('customInput').value); if(v>0) setTimer(v); }
+        function setFree() { const c = core.cons[core.idx]; c.on = true; c.free = true; c.t = 0; c.mode = null; closeSheet(); }
+        function confirmNameChange() { const newName = document.getElementById('sNameInput').value.trim().toUpperCase(); if(newName !== "") { core.cons[core.idx].name = newName; save(); drawGrid(); showToast("Nombre Guardado"); } }
+        function paySession() {
+            const c = core.cons[core.idx];
+            if(c.on) {
+                let totalMins = c.free ? (c.t / 60) : (c.t <= 0 ? (c.mode || 60) : (c.t/60));
+                let cost = (totalMins <= 15) ? core.prices.p15 : (totalMins <= 30) ? core.prices.p30 : (totalMins / 60) * core.prices.p60;
+                core.cash += cost + (c.ctrls * core.prices.ctrl);
+            }
+            c.on = false; c.t = 0; c.free = false; c.ctrls = 0; c.mode = null;
+            save(); drawGrid();
+            closeSheet();
+        }
+
+        // --- ADMIN ---
+        function initAdmin() { document.getElementById('p15').value = core.prices.p15; document.getElementById('p30').value = core.prices.p30; document.getElementById('p60').value = core.prices.p60; document.getElementById('pCtrl').value = core.prices.ctrl; renderUserGrid(); }
+        function renderUserGrid() { const g = document.getElementById('userGrid'); g.innerHTML = ''; core.users.forEach(u => { g.innerHTML += `<button onclick="setUser('${u}')" class="p-4 rounded-xl border border-zinc-800 text-xs font-bold transition hover:border-[var(--xbox-neon)] ${core.user === u ? 'border-[var(--xbox-neon)] text-[var(--xbox-neon)] shadow-[inset_0_0_15px_rgba(152,255,51,0.2)]' : ''}">${u}</button>`; }); }
+        function setUser(u) { core.user = u; localStorage.setItem('pato_v22_activeUser', u); renderUserGrid(); drawGrid(); }
+        function createUser() { const n = document.getElementById('newUserName').value.trim().toUpperCase(); if(n) { core.users.push(n); document.getElementById('newUserName').value=''; renderUserGrid(); save(); } }
+        function savePrices() { core.prices = { p15:parseFloat(document.getElementById('p15').value), p30:parseFloat(document.getElementById('p30').value), p60:parseFloat(document.getElementById('p60').value), ctrl:parseFloat(document.getElementById('pCtrl').value) }; save(); showToast("Precios Guardados"); }
+        function addNewConsole() { core.cons.push({id: Date.now(), name: `UNIDAD ${core.cons.length + 1}`, on: false, t: 0, free: false, ctrls: 0, mode: null}); save(); drawGrid(); }
+        function deleteConsole(i) { if(confirm("¿Eliminar?")) { core.cons.splice(i, 1); save(); drawGrid(); } }
+        function deleteConsoleById(id) { const i = core.cons.findIndex(c => c.id === id); if(i !== -1 && confirm("¿Eliminar?")) { core.cons.splice(i, 1); save(); drawGrid(); showToast("Consola Eliminada"); } }
+        function cutCash() { if(confirm("¿Resetear Caja?")) { core.cash = 0; save(); drawGrid(); showToast("Caja Reseteada"); } }
+
+        function openSheet(i) { core.idx = i; const c = core.cons[i]; document.getElementById('sNameInput').value = c.name; document.getElementById('sCtrls').innerText = c.ctrls; document.getElementById('customInput').value = ''; const s = document.getElementById('sheetOverlay'); s.classList.remove('hidden'); setTimeout(() => s.querySelector('.action-sheet').classList.add('open'), 10); }
+        function closeSheet() { const s = document.getElementById('sheetOverlay'); s.querySelector('.action-sheet').classList.remove('open'); setTimeout(() => s.classList.add('hidden'), 400); }
+        function modCtrls(v) { const c = core.cons[core.idx]; c.ctrls = Math.max(0, Math.min(4, c.ctrls + v)); document.getElementById('sCtrls').innerText = c.ctrls; }
+        function format(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+        function save() { localStorage.setItem('pato_v22_cons', JSON.stringify(core.cons)); localStorage.setItem('pato_v22_cash', core.cash.toString()); localStorage.setItem('pato_v22_prices', JSON.stringify(core.prices)); localStorage.setItem('pato_v22_pin', core.pin); localStorage.setItem('pato_v22_users', JSON.stringify(core.users)); }
+        function closeAdmin() { document.getElementById('adminPanel').classList.add('hidden'); }
+
+        window.onload = () => {
+            const sa = localStorage.getItem('pato_v22_alarm');
+            if(sa) { document.getElementById('alarm').src = sa; updateAudioUI(true); }
+            drawGrid();
+        };
+    </script>
+</body>
+</html>
